@@ -25,4 +25,4 @@ docker compose up -d
 npx tsx producer.ts
 ```
 
-- Open localhost:8080 to see the provectus ui to see all topics and produced messages
+- Open **localhost:8080** to see the **provectus ui** to see all topics and produced messages
