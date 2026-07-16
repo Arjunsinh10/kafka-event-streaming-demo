@@ -1,14 +1,17 @@
 {
-  "name": "kafka-script",
+  "name": "kafka-event-streaming-demo",
   "version": "1.0.0",
-  "description": "",
+  "description": "Apache Kafka producer-consumer demo with TypeScript, Docker Compose, and Provectus UI",
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "produce": "npx tsx producer.ts",
+    "consume": "npx tsx consumer.ts",
+    "kafka:up": "docker compose up -d",
+    "kafka:down": "docker compose down"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": ["kafka", "typescript", "docker", "event-streaming", "producer-consumer"],
+  "author": "Arjunsinh Jadeja",
   "license": "ISC",
   "dependencies": {
     "kafkajs": "^2.2.4"
