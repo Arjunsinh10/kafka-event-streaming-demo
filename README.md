@@ -1,63 +1,94 @@
-# Kafka Event Streaming Demo
+<div align="center">
 
-A complete **Apache Kafka** producer-consumer pipeline built with **TypeScript**, **KafkaJS**, and **Docker Compose**. Demonstrates event-driven messaging patterns with structured message envelopes and real-time monitoring via **Provectus Kafka UI**.
+# 📨 Kafka Event Streaming Demo
 
-## Architecture
+**A complete Apache Kafka producer-consumer pipeline with TypeScript and Docker**
+
+[![Apache Kafka](https://img.shields.io/badge/Apache_Kafka-231F20?style=for-the-badge&logo=apachekafka&logoColor=white)](https://kafka.apache.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+
+</div>
+
+---
+
+## 📌 Overview
+
+This project demonstrates an **event-driven messaging pipeline** using **Apache Kafka** with a typed **TypeScript** producer and consumer. Messages follow a structured `MessageEnvelope` schema with metadata-based partitioning. The entire Kafka infrastructure runs locally via **Docker Compose** with **Provectus Kafka UI** for real-time monitoring.
+
+---
+
+## 🏗️ Architecture
 
 ```
-┌─────────────────┐    ┌──────────────┐    ┌─────────────────┐
-│   Producer      │───▶│  Kafka       │───▶│   Consumer      │
-│  (TypeScript)   │    │  Broker      │    │  (TypeScript)   │
-│                 │    │              │    │                 │
-│  Sends typed    │    │  Topic:      │    │  Reads, parses  │
-│  MessageEnvelope│    │  integrations│    │  & logs events  │
-└─────────────────┘    │  .ascend     │    └─────────────────┘
-                       │  .raw-data   │
-                       └──────┬───────┘
-                              │
-                       ┌──────▼───────┐
-                       │  Kafka UI    │
-                       │  (Provectus) │
-                       │  Port: 8080  │
-                       └──────────────┘
+    ┌──────────────────────────────────────────────────────────────┐
+    │                    Docker Compose Network                     │
+    │                                                              │
+    │   ┌─────────────┐     ┌─────────────┐     ┌──────────────┐  │
+    │   │  Zookeeper   │────▶│    Kafka     │◀────│  Kafka UI    │  │
+    │   │  Port: 2181  │     │  Broker      │     │ (Provectus)  │  │
+    │   └─────────────┘     │  Port: 9092  │     │  Port: 8080  │  │
+    │                        └──────┬───────┘     └──────────────┘  │
+    │                               │                               │
+    └───────────────────────────────┼───────────────────────────────┘
+                                    │
+                    ┌───────────────┼───────────────┐
+                    │               │               │
+            ┌───────▼───────┐       │       ┌───────▼───────┐
+            │   Producer    │       │       │   Consumer    │
+            │  (TypeScript) │───────┘───────│  (TypeScript) │
+            │               │  Topic:       │               │
+            │  Sends typed  │  integrations │  Reads, parses│
+            │  envelopes    │  .ascend      │  & logs events│
+            │  with key     │  .raw-data    │  by partition │
+            └───────────────┘               └───────────────┘
 ```
 
-## Tech Stack
+---
 
-| Component      | Technology                        |
-|----------------|-----------------------------------|
-| **Messaging**  | Apache Kafka (Bitnami 3.5.2)      |
-| **Producer**   | TypeScript + KafkaJS              |
-| **Consumer**   | TypeScript + KafkaJS              |
-| **Orchestration** | Docker Compose (Zookeeper + Kafka + UI) |
-| **Monitoring** | Provectus Kafka UI                |
+## 🛠️ Tech Stack
 
-## Message Schema
+| Component          | Technology                             |
+|--------------------|----------------------------------------|
+| **Message Broker** | Apache Kafka 3.5.2 (Bitnami)           |
+| **Coordination**   | Apache Zookeeper 3.8                   |
+| **Producer**       | TypeScript + KafkaJS                   |
+| **Consumer**       | TypeScript + KafkaJS                   |
+| **Monitoring**     | Provectus Kafka UI                     |
+| **Orchestration**  | Docker Compose                         |
+| **Runtime**        | Node.js 18+ with tsx                   |
 
-Messages follow a typed `MessageEnvelope` structure:
+---
+
+## 📋 Message Schema
+
+Messages follow a strongly-typed `MessageEnvelope` structure:
 
 ```typescript
 interface MessageEnvelope {
-  Operation: string;       // e.g., "parsedOperation"
-  DomainType: string;      // e.g., "appointment", "patient"
-  Timestamp: string;       // ISO 8601
-  Data: Record<string, any>;
+  Operation: string;              // Action type (e.g., "parsedOperation")
+  DomainType: string;             // Entity type (e.g., "appointment")
+  Timestamp: string;              // ISO 8601 timestamp
+  Data: Record<string, any>;      // Payload
   Metadata: {
-    ClinicId: string;
-    IntegrationId: string;  // Used as Kafka message key
-    OrganizationId: string;
+    ClinicId: string;             // Clinic identifier
+    IntegrationId: string;        // ← Used as Kafka message KEY
+    OrganizationId: string;       // Organization identifier
   };
 }
 ```
 
-Using `IntegrationId` as the Kafka message key ensures all messages from the same integration land on the same partition, maintaining ordering guarantees.
+> **Why `IntegrationId` as the key?** — Kafka uses the message key to determine partition assignment. All messages with the same `IntegrationId` land on the **same partition**, guaranteeing **ordering** for related events.
 
-## Prerequisites
+---
 
-- [Docker](https://docs.docker.com/desktop/setup/install/windows-install/) (Docker Desktop running)
-- [Node.js](https://nodejs.org/en/download) (v18+)
+## 🚀 Getting Started
 
-## Setup & Run
+### Prerequisites
+
+- [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) (running)
+- [Node.js 18+](https://nodejs.org/en/download)
 
 ### 1. Clone & Install
 
@@ -73,15 +104,28 @@ npm install
 npm run kafka:up
 ```
 
-This spins up:
-- **Zookeeper** on port `2181`
-- **Kafka Broker** on port `9092`
-- **Kafka UI** on port `8080`
+This spins up 3 containers:
+
+| Container   | Port   | Purpose                    |
+|-------------|--------|----------------------------|
+| Zookeeper   | `2181` | Kafka coordination         |
+| Kafka       | `9092` | Message broker             |
+| Kafka UI    | `8080` | Web dashboard for monitoring |
 
 ### 3. Produce Messages
 
 ```bash
 npm run produce
+```
+
+```
+Message sent: {
+  Operation: "parsedOperation",
+  DomainType: "domainType",
+  Timestamp: "2025-07-16T10:30:00.000Z",
+  Data: { key1: "Test user", key2: "This user 1" },
+  Metadata: { ClinicId: "clinic-123", IntegrationId: "integration-450", ... }
+}
 ```
 
 ### 4. Consume Messages
@@ -90,9 +134,26 @@ npm run produce
 npm run consume
 ```
 
+```
+Consumer started. Waiting for messages...
+
+[integrations.ascend.raw-data][partition: 0][offset: 0]
+  Operation    : parsedOperation
+  DomainType   : domainType
+  Timestamp    : 2025-07-16T10:30:00.000Z
+  ClinicId     : clinic-123
+  IntegrationId: integration-450
+  Data         : {"key1":"Test user","key2":"This user 1"}
+---
+```
+
 ### 5. Monitor in Kafka UI
 
-Open [http://localhost:8080](http://localhost:8080) to see topics, partitions, consumer groups, and messages in real time.
+Open **[http://localhost:8080](http://localhost:8080)** to see:
+- Topics and partitions
+- Produced messages with payloads
+- Consumer groups and lag
+- Broker health
 
 ### 6. Tear Down
 
@@ -100,21 +161,36 @@ Open [http://localhost:8080](http://localhost:8080) to see topics, partitions, c
 npm run kafka:down
 ```
 
-## Project Structure
+---
+
+## 📁 Project Structure
 
 ```
 kafka-event-streaming-demo/
-├── producer.ts          # Kafka producer - sends typed MessageEnvelope
-├── consumer.ts          # Kafka consumer - reads & parses messages
-├── types.ts             # TypeScript interfaces for message schema
-├── docker-compose.yml   # Zookeeper + Kafka + Provectus UI
-├── package.json
-└── tsconfig.json
+│
+├── producer.ts              # Kafka producer — sends typed MessageEnvelope
+├── consumer.ts              # Kafka consumer — reads, parses & logs events
+├── types.ts                 # TypeScript interfaces for message schema
+├── docker-compose.yml       # Zookeeper + Kafka Broker + Provectus UI
+├── package.json             # Scripts: produce, consume, kafka:up/down
+├── tsconfig.json            # TypeScript configuration
+└── README.md
 ```
 
-## Learnings
+---
 
-- Kafka's **partitioning by key** ensures ordering for related messages (same IntegrationId)
-- **KafkaJS** provides a clean TypeScript-native client for Kafka without JVM overhead
-- **Docker Compose** makes it trivial to spin up a full Kafka cluster locally
-- **Provectus Kafka UI** gives instant visibility into topics, messages, and consumer lag
+## 💡 Key Learnings
+
+- **Kafka partitioning by key** ensures strict ordering for related messages — critical for event-driven systems processing integration data
+- **KafkaJS** provides a clean, TypeScript-native Kafka client without requiring JVM infrastructure
+- **Docker Compose** makes it trivial to spin up a complete Kafka cluster (Zookeeper + Broker + UI) locally in seconds
+- **Provectus Kafka UI** gives instant visibility into topics, messages, consumer lag, and broker health — essential for debugging event pipelines
+- **Typed message schemas** (TypeScript interfaces) catch serialization bugs at compile time rather than runtime
+
+---
+
+<div align="center">
+
+**Built by [Arjunsinh Jadeja](https://github.com/Arjunsinh10)**
+
+</div>
