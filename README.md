@@ -22,27 +22,30 @@ This project demonstrates an **event-driven messaging pipeline** using **Apache 
 ## 🏗️ Architecture
 
 ```
-    ┌──────────────────────────────────────────────────────────────┐
-    │                    Docker Compose Network                     │
-    │                                                              │
-    │   ┌─────────────┐     ┌─────────────┐     ┌──────────────┐  │
-    │   │  Zookeeper   │────▶│    Kafka     │◀────│  Kafka UI    │  │
-    │   │  Port: 2181  │     │  Broker      │     │ (Provectus)  │  │
-    │   └─────────────┘     │  Port: 9092  │     │  Port: 8080  │  │
-    │                        └──────┬───────┘     └──────────────┘  │
-    │                               │                               │
-    └───────────────────────────────┼───────────────────────────────┘
-                                    │
-                    ┌───────────────┼───────────────┐
-                    │               │               │
-            ┌───────▼───────┐       │       ┌───────▼───────┐
-            │   Producer    │       │       │   Consumer    │
-            │  (TypeScript) │───────┘───────│  (TypeScript) │
-            │               │  Topic:       │               │
-            │  Sends typed  │  integrations │  Reads, parses│
-            │  envelopes    │  .ascend      │  & logs events│
-            │  with key     │  .raw-data    │  by partition │
-            └───────────────┘               └───────────────┘
+┌─────────────────────────────────────────────────────────────┐
+│                   Docker Compose Network                     │
+│                                                             │
+│  ┌──────────────┐   ┌──────────────┐   ┌────────────────┐  │
+│  │  Zookeeper   │──▶│    Kafka     │◀──│   Kafka UI     │  │
+│  │  Port: 2181  │   │   Broker     │   │  (Provectus)   │  │
+│  └──────────────┘   │  Port: 9092  │   │  Port: 8080    │  │
+│                     └──────┬───────┘   └────────────────┘  │
+│                            │                                │
+└────────────────────────────┼────────────────────────────────┘
+                             │
+              Topic: integrations.ascend.raw-data
+                             │
+             ┌───────────────┴───────────────┐
+             │                               │
+    ┌────────▼─────────┐           ┌─────────▼────────┐
+    │    Producer       │           │    Consumer       │
+    │   (TypeScript)    │           │   (TypeScript)    │
+    │                   │           │                   │
+    │  Sends typed      │           │  Reads, parses    │
+    │  MessageEnvelope  │           │  & logs events    │
+    │  with partition   │           │  by partition     │
+    │  key              │           │  and offset       │
+    └──────────────────┘           └──────────────────┘
 ```
 
 ---
